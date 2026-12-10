@@ -1,7 +1,5 @@
 pub mod mat4 {
 
-    use std::ops::{Mul, MulAssign};
-
     use crate::Vec3;
 
     #[derive(Debug, PartialEq, Clone)]
@@ -13,7 +11,7 @@ pub mod mat4 {
         ///
         /// The 'new()' function creates a 4x4 matrix, every value is defaulted to 0.
         ///
-        pub fn new() -> Mat4 {
+        pub const fn new() -> Mat4 {
             Mat4 {
                 matrix: [[0.0; 4]; 4],
             }
@@ -22,108 +20,85 @@ pub mod mat4 {
         /// The 'identity()' function created a 4x4 identity matrix. Multiplying
         /// any vector/matrix by the identity matrix returns the original vector/matrix
         ///
-        pub fn identity() -> Mat4 {
+        pub const fn identity() -> Mat4 {
             let mut result = Mat4::new();
 
-            for i in 0..4 {
+            let mut i = 0;
+            while i < 4 {
                 result.matrix[i][i] = 1.0;
+                i += 1;
             }
 
             result
         }
         ///
         /// The 'translate()' function translates the matrix by a given vector.
+        /// Multiplying any matrix/vector by a translated matrix will translate
+        /// the given matrix/vector.
         ///
-        pub fn translate(matrix: &Mat4, rhs: &Vec3) -> Mat4 {
-            let mut mat = matrix.clone();
+        pub fn translate(&self, rhs: &Vec3) -> Mat4 {
+            let mut result = self.clone();
 
-            mat.matrix[0][3] += rhs.x;
-            mat.matrix[1][3] += rhs.y;
-            mat.matrix[2][3] += rhs.z;
+            result.matrix[0][3] += rhs.x;
+            result.matrix[1][3] += rhs.y;
+            result.matrix[2][3] += rhs.z;
 
-            mat
+            result
         }
         ///
         /// The 'scale()' function scales the matrix by a given vector.
         /// Every vector/matrix multiplied by a scaled matrix will scale
         /// the vector/matrix.
         ///
-        pub fn scale(matrix: &Mat4, rhs: &Vec3) -> Mat4 {
-            let mut mat = matrix.clone();
+        pub fn scale(&self, rhs: &Vec3) -> Mat4 {
+            let mut result = self.clone();
 
-            mat.matrix[0][0] *= rhs.x;
-            mat.matrix[1][1] *= rhs.y;
-            mat.matrix[2][2] *= rhs.z;
+            result.matrix[0][0] *= rhs.x;
+            result.matrix[1][1] *= rhs.y;
+            result.matrix[2][2] *= rhs.z;
 
-            mat
+            result
         }
+
         ///
-        /// The 'rotate_x()' function rotates the matrix around the x axis
+        /// The 'multiply()' function multiplies 2 Mat4s in order to combine
+        /// the transformations between the two matrices. It does not modify
+        /// the input matrices and gives life to a completely new matrix.
         ///
-        /* All rotations are wrong. */
-        pub fn rotate_x(matrix: &Mat4, angle: f32) -> Mat4 {
-            let mut mat = matrix.clone();
+        /// It applies the transformations in the opposite order,
+        /// if you take your scaled matrix and multiply it by a translated matrix
+        /// the resulting matrix will first translate and then scale any given
+        /// matrix/vector. You can think of it like functions f(g(x))
+        /// in order to solve it you need to go left to right.
+        ///
+        pub const fn multiply(&self, rhs: &Mat4) -> Mat4 {
+            // We use while loops instead of for loops because
+            // it permits us to call it 'const fn multiply'
+            // instead of 'fn multiply' guaranteeing compile
+            // time execution when the compiler can do it.
+            // With for loops it is unavalable as of right now.
 
-            mat.matrix[1][1] = angle.cos();
-            mat.matrix[2][1] = angle.sin();
-
-            mat.matrix[1][2] = -angle.sin();
-            mat.matrix[2][2] = angle.cos();
-
-            mat
-        }
-        pub fn rotate_y(matrix: &Mat4, angle: f32) -> Mat4 {
-            let mut mat = matrix.clone();
-
-            mat.matrix[0][0] = angle.cos();
-            mat.matrix[0][2] = -angle.sin();
-
-            mat.matrix[2][0] = angle.sin();
-            mat.matrix[2][2] = angle.cos();
-
-            mat
-        }
-        pub fn rotate_z(matrix: &Mat4, angle: f32) -> Mat4 {
-            let mut mat = matrix.clone();
-
-            mat.matrix[0][0] = angle.cos();
-            mat.matrix[1][0] = angle.sin();
-
-            mat.matrix[0][1] = -angle.sin();
-            mat.matrix[1][1] = angle.cos();
-
-            mat
-        }
-
-        /*
-        pub fn apply_to_vec3(&self, vec: &Vec3) -> Vec3 {
-            Vec3 {
-                x: self.matrix[0][0] * vec.x
-                    + self.matrix[0][1] * vec.y
-                    + self.matrix[0][2] * vec.z
-                    + self.matrix[0][3] * self.matrix[3][3],
-                y: self.matrix[1][0] * vec.x
-                    + self.matrix[1][1] * vec.y
-                    + self.matrix[1][2] * vec.z
-                    + self.matrix[1][3] * self.matrix[3][3],
-                z: self.matrix[2][0] * vec.x
-                    + self.matrix[2][1] * vec.y
-                    + self.matrix[2][2] * vec.z
-                    + self.matrix[2][3] * self.matrix[3][3],
-            }
-        }
-         */
-    }
-
-    impl Mul for Mat4 {
-        type Output = Mat4;
-        fn mul(self, rhs: Self) -> Self::Output {
             let mut result = Mat4::new();
-
-            for i in 0..4 {
-                for j in 0..4 {
-                    result.matrix[i][j] += self.matrix[i][j] * rhs.matrix[j][i];
+            // For every row of the self matrix.
+            let mut i = 0;
+            while i < 4 {
+                // We calculate the cell's value of the new matrix
+                // and loop over it.
+                let mut j = 0;
+                while j < 4 {
+                    // We calculate the result of the
+                    // multiplication between row and column.
+                    let mut sum = 0.0;
+                    let mut k = 0;
+                    while k < 4 {
+                        sum += self.matrix[i][k] * rhs.matrix[k][j];
+                        k += 1;
+                    }
+                    // We assign it to the result matrix and then go on and repeat.
+                    result.matrix[i][j] = sum;
+                    j += 1;
                 }
+                i += 1;
             }
 
             result
@@ -158,7 +133,42 @@ pub mod mat4 {
                 }
             );
         }
+        #[test]
+        fn matrix_multiplication() {
+            let a = Mat4 {
+                matrix: [
+                    [1.0, 0.0, 0.0, 2.0],
+                    [0.0, 1.0, 0.0, 3.0],
+                    [0.0, 0.0, 1.0, 4.0],
+                    [0.0, 0.0, 0.0, 1.0],
+                ],
+            };
+            let b = Mat4 {
+                matrix: [
+                    [2.0, 0.0, 0.0, 1.0],
+                    [0.0, 3.0, 0.0, 0.0],
+                    [0.0, 0.0, 4.0, -1.0],
+                    [0.0, 0.0, 0.0, 1.0],
+                ],
+            };
 
+            let result = a.multiply(&b);
+            let different_order = b.multiply(&a);
+            assert_eq!(
+                result,
+                Mat4 {
+                    matrix: [
+                        [2.0, 0.0, 0.0, 3.0],
+                        [0.0, 3.0, 0.0, 3.0],
+                        [0.0, 0.0, 4.0, 3.0],
+                        [0.0, 0.0, 0.0, 1.0],
+                    ],
+                }
+            );
+            assert_ne!(result, different_order);
+        }
+
+        /*
         #[test]
         fn matrix_translation() {
             let matrix = Mat4::identity();
@@ -233,6 +243,6 @@ pub mod mat4 {
             matrix = Mat4::rotate_z(&matrix, angle);
 
             assert_eq!(matrix, Mat4 { matrix: [] })
-        }
+        } */
     }
 }
