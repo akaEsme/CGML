@@ -19,11 +19,11 @@ pub mod vec3 {
         ///
         /// The new() function returns a vector with x, y and z values set to the passed values.
         ///
-        pub fn new(x: f32, y: f32, z: f32) -> Vec3 {
+        pub const fn new(x: f32, y: f32, z: f32) -> Vec3 {
             Vec3 { x: x, y: y, z: z }
         }
 
-        pub fn zero() -> Vec3 {
+        pub const fn zero() -> Vec3 {
             Vec3 {
                 x: 0.0,
                 y: 0.0,
@@ -130,7 +130,7 @@ pub mod vec3 {
         /// It can be seen as the projection of the first vector in the second vector.
         /// It does NOT modify the original vectors.
         ///
-        pub fn dot_product(vec_1: &Vec3, vec_2: &Vec3) -> f32 {
+        pub const fn dot_product(vec_1: &Vec3, vec_2: &Vec3) -> f32 {
             vec_1.x * vec_2.x + vec_1.y * vec_2.y + vec_1.z * vec_2.z
         }
 
@@ -140,7 +140,7 @@ pub mod vec3 {
         /// defined by the 2 input vectors.
         /// It does NOT modify the original vectors.
         ///
-        pub fn cross_product(vec_1: &Vec3, vec_2: &Vec3) -> Vec3 {
+        pub const fn cross_product(vec_1: &Vec3, vec_2: &Vec3) -> Vec3 {
             let mut result = Vec3::zero();
 
             result.x = vec_1.y * vec_2.z + vec_1.z * vec_2.y;

@@ -103,12 +103,41 @@ pub mod mat4 {
 
             result
         }
+
+        pub const fn multiply_vec3(&self, rhs: &Vec3) -> Vec3 {
+            let mut result = Vec3::zero();
+
+            let mut i = 0;
+            while i < 3 {
+                let mut j = 0;
+                let mut sum = 0.0;
+
+                // TODO: need to multiply self.matrix[j][i] by rhs.x or rhs.y or rhs.z;
+                // Consider transforming the Vec3 class into an array and get x, y and z,
+                // by using methods like x(), y() and z() and a get(i: i32);
+                while j < 3 {
+                    sum = self.matrix[j][i];
+                    j += 1;
+                }
+
+                let translation = self.matrix[i][3];
+                match i {
+                    0 => result.x = sum + translation,
+                    1 => result.y = sum + translation,
+                    2 => result.z = sum + translation,
+                    _ => result.x += 0.0,
+                }
+                i += 1;
+            }
+
+            result
+        }
     }
 
     #[cfg(test)]
     pub mod tests {
         use super::*;
-        use std::f32;
+        // use std::f32;
 
         #[test]
         fn matrix_initialization() {
@@ -168,12 +197,11 @@ pub mod mat4 {
             assert_ne!(result, different_order);
         }
 
-        /*
         #[test]
         fn matrix_translation() {
             let matrix = Mat4::identity();
             let translate = Vec3::new(10.0, 20.0, 30.0);
-            let translated_matrix_1 = Mat4::translate(&matrix, &translate);
+            let translated_matrix_1 = matrix.translate(&translate);
 
             assert_eq!(
                 translated_matrix_1,
@@ -187,7 +215,7 @@ pub mod mat4 {
                 }
             );
 
-            let translated_matrix_2 = Mat4::translate(&translated_matrix_1, &translate);
+            let translated_matrix_2 = translated_matrix_1.translate(&translate);
             assert_eq!(
                 translated_matrix_2,
                 Mat4 {
@@ -206,7 +234,7 @@ pub mod mat4 {
             let matrix = Mat4::identity();
             let scale = Vec3::new(2.0, 2.0, 2.0);
 
-            let scaled_matrix = Mat4::scale(&matrix, &scale);
+            let scaled_matrix = matrix.scale(&scale);
 
             assert_eq!(
                 scaled_matrix,
@@ -220,7 +248,7 @@ pub mod mat4 {
                 }
             );
 
-            let scaled_matrix_1 = Mat4::scale(&scaled_matrix, &scale);
+            let scaled_matrix_1 = scaled_matrix.scale(&scale);
             assert_eq!(
                 scaled_matrix_1,
                 Mat4 {
@@ -234,6 +262,7 @@ pub mod mat4 {
             );
         }
 
+        /*
         #[test]
         fn matrix_rotations() {
             let mut matrix = Mat4::identity();
