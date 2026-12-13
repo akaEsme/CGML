@@ -104,6 +104,26 @@ pub mod mat4 {
             result
         }
 
+        ///
+        /// The 'multiply_vec3()' function multiplies a Vec3 by a Mat4
+        /// the Vec3 is treated as a vector with 4 components
+        /// (x, y, z, 1.0) so that translations of the last column
+        /// of the 4x4 matrix are applied.
+        ///
+        /// In practice, it will apply every scaling, rotation and translation
+        /// that the matrix contains to the Vec3 and returns a new Vec3.
+        ///
+        /// It does NOT change the input matrix and the input vector.
+        /// It does NOT multiply the Mat4 by the Vec3 because a 4x4 matrix
+        /// multiplied by a 1x4 matrix (our vector) is not possible,
+        /// it multiplies the 1x4 matrix (our vector) by the 4x4 matrix.
+        ///
+        /// It's a helper function because in linear algebra it wouldn't be possible
+        /// to multiply a 4x4 matrix with a 1x3 matrix (our vector) but this function
+        /// is both easier to use as you won't need to convert a 1x3 matrix (your vector)
+        /// into a 1x4 matrix (a Vec4) and it's a more optimized version as the
+        /// translation is just a sum rather than a series of multiplications.
+        ///
         pub const fn multiply_vec3(&self, rhs: &Vec3) -> Vec3 {
             let mut result_values = [0.0; 3];
             let rhs_values = rhs.get_array();
@@ -261,18 +281,7 @@ pub mod mat4 {
             let identity_matrix = Mat4::identity();
 
             let vec_identity_1 = identity_matrix.multiply_vec3(&vec_1);
-            assert_eq!(*vec_identity_1.get_array(), [10.0, 10.0, 10.0]);
+            assert_eq!(vec_identity_1, [10.0, 10.0, 10.0].into());
         }
-        /*
-        #[test]
-        fn matrix_rotations() {
-            let mut matrix = Mat4::identity();
-            let angle = f32::consts::PI;
-
-            matrix = Mat4::translate(&matrix, &Vec3::new(1.0, 1.0, 1.0));
-            matrix = Mat4::rotate_z(&matrix, angle);
-
-            assert_eq!(matrix, Mat4 { matrix: [] })
-        } */
     }
 }
