@@ -61,6 +61,60 @@ pub mod mat4 {
         }
 
         ///
+        /// The 'rotated_x()' function returns a matrix that if multiplied
+        /// by another vector/matrix will rotate the other vector/matrix
+        /// by a certain angle around the x axis.
+        ///
+        pub fn rotated_x(angle: f32) -> Mat4 {
+            let sin = angle.sin();
+            let cos = angle.cos();
+
+            Mat4 {
+                matrix: [
+                    [1.0, 0.0, 0.0, 0.0],
+                    [0.0, cos, -sin, 0.0],
+                    [0.0, sin, cos, 0.0],
+                    [0.0, 0.0, 0.0, 1.0],
+                ],
+            }
+        }
+        ///
+        /// The 'rotated_y()' function returns a matrix that if multiplied
+        /// by another vector/matrix will rotate the other vector/matrix
+        /// by a certain angle around the y axis.
+        ///
+        pub fn rotated_y(angle: f32) -> Mat4 {
+            let sin = angle.sin();
+            let cos = angle.cos();
+
+            Mat4 {
+                matrix: [
+                    [cos, 0.0, sin, 0.0],
+                    [0.0, 1.0, 0.0, 0.0],
+                    [-sin, 0.0, cos, 0.0],
+                    [0.0, 0.0, 0.0, 1.0],
+                ],
+            }
+        }
+        ///
+        /// The 'rotated_z()' function returns a matrix that if multiplied
+        /// by another vector/matrix will rotate the other vector/matrix
+        /// by a certain angle around the z axis.
+        ///
+        pub fn rotated_z(angle: f32) -> Mat4 {
+            let sin = angle.sin();
+            let cos = angle.cos();
+
+            Mat4 {
+                matrix: [
+                    [cos, -sin, 0.0, 0.0],
+                    [sin, cos, 0.0, 0.0],
+                    [0.0, 0.0, 1.0, 0.0],
+                    [0.0, 0.0, 0.0, 1.0],
+                ],
+            }
+        }
+        ///
         /// The 'multiply()' function multiplies 2 Mat4s in order to combine
         /// the transformations between the two matrices. It does not modify
         /// the input matrices and gives life to a completely new matrix.
@@ -110,7 +164,7 @@ pub mod mat4 {
         /// (x, y, z, 1.0) so that translations of the last column
         /// of the 4x4 matrix are applied.
         ///
-        /// In practice, it will apply every scaling, rotation and translation
+        /// In practice, it will apply every scaling, angle and translation
         /// that the matrix contains to the Vec3 and returns a new Vec3.
         ///
         /// It does NOT change the input matrix and the input vector.
@@ -149,6 +203,8 @@ pub mod mat4 {
 
     #[cfg(test)]
     pub mod tests {
+        use core::f32;
+
         use super::*;
         // use std::f32;
 
@@ -282,6 +338,52 @@ pub mod mat4 {
 
             let vec_identity_1 = identity_matrix.multiply_vec3(&vec_1);
             assert_eq!(vec_identity_1, [10.0, 10.0, 10.0].into());
+        }
+
+        #[test]
+        fn rotate_matrix_x() {
+            let identity_matrix = Mat4::identity();
+            let rotated_x_90 = Mat4::rotated_x(f32::consts::FRAC_PI_2);
+
+            let rotated_identity_matrix = Mat4::multiply(&identity_matrix, &rotated_x_90);
+
+            // cos(pi / 2) is actually a number that gets very close to 0 apparently
+            // so we compare it and the difference between it and 1.0 should be very
+            // small
+            assert_eq!(rotated_identity_matrix.matrix[0][0], 1.0);
+            assert!((rotated_identity_matrix.matrix[1][1].abs() - 1.0) <= 1e-6);
+            assert_eq!(rotated_identity_matrix.matrix[1][2], -1.0);
+            assert_eq!(rotated_identity_matrix.matrix[2][1], 1.0);
+            assert!((rotated_identity_matrix.matrix[2][2].abs() - 1.0) <= 1e-6);
+        }
+        #[test]
+        fn rotate_matrix_z_then_y() {
+            let mat_1 = Mat4::identity();
+            let rot_z = Mat4::rotated_z(f32::consts::FRAC_PI_2);
+            let rot_y = Mat4::rotated_y(f32::consts::FRAC_PI_2);
+
+            let rotated_matrix = mat_1.multiply(&rot_z).multiply(&rot_y);
+
+            assert!((rotated_matrix.matrix[0][1] - (-1.0)).abs() <= 1e-6);
+            assert!((rotated_matrix.matrix[1][2] - 1.0).abs() <= 1e-6);
+            assert!((rotated_matrix.matrix[2][0] - (-1.0)).abs() <= 1e-6);
+        }
+        #[test]
+        fn rotate_matrix_negative_z() {
+            let mat_1 = Mat4 {
+                matrix: [
+                    [0.0, 0.0, 1.0, 0.0],
+                    [1.0, 0.0, 0.0, 0.0],
+                    [0.0, 1.0, 0.0, 0.0],
+                    [0.0, 0.0, 0.0, 0.0],
+                ],
+            };
+            let rotated_z = Mat4::rotated_z(-(f32::consts::FRAC_PI_2));
+            let rotated_matrix = rotated_z.multiply(&mat_1);
+
+            assert!(rotated_matrix.matrix[0][2].abs() - 1.0 <= 1e-6);
+            assert!(rotated_matrix.matrix[1][1].abs() - 1.0 <= 1e-6);
+            assert_eq!(rotated_matrix.matrix[1][2], -1.0);
         }
     }
 }
