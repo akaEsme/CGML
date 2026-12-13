@@ -87,6 +87,21 @@ pub mod vec3 {
         pub const fn z(&self) -> &f32 {
             &self.array[2]
         }
+        pub const fn mut_x(&mut self) -> &mut f32 {
+            &mut self.array[0]
+        }
+        pub const fn mut_y(&mut self) -> &mut f32 {
+            &mut self.array[1]
+        }
+        pub const fn mut_z(&mut self) -> &mut f32 {
+            &mut self.array[2]
+        }
+        pub const fn get_array(&self) -> &[f32; 3] {
+            &self.array
+        }
+        pub const fn get_mut_array(&mut self) -> &mut [f32; 3] {
+            &mut self.array
+        }
 
         ///
         /// The length() function returns the length of the vector
@@ -124,13 +139,11 @@ pub mod vec3 {
         /// It does NOT modify the original vectors.
         ///
         pub fn cross_product(vec_1: &Vec3, vec_2: &Vec3) -> Vec3 {
-            let mut result = Vec3::zero();
+            let x = vec_1.y() * vec_2.z() + vec_1.z() * vec_2.y();
+            let y = vec_1.z() * vec_2.x() + vec_1.x() * vec_2.z();
+            let z = vec_1.x() * vec_2.y() + vec_1.y() * vec_2.x();
 
-            result.array[0] = vec_1.y() * vec_2.z() + vec_1.z() * vec_2.y();
-            result.array[1] = vec_1.z() * vec_2.x() + vec_1.x() * vec_2.z();
-            result.array[2] = vec_1.x() * vec_2.y() + vec_1.y() * vec_2.x();
-
-            result
+            Vec3::new(x, y, z)
         }
     }
     impl From<[f32; 3]> for Vec3 {
@@ -160,9 +173,9 @@ pub mod vec3 {
         /// in case you don't want the original vector to be modified.
         ///
         fn add_assign(&mut self, rhs: Self) {
-            self.array[0] += rhs.x();
-            self.array[1] += rhs.y();
-            self.array[2] += rhs.z();
+            *self.mut_x() += rhs.x();
+            *self.mut_y() += rhs.y();
+            *self.mut_z() += rhs.z();
         }
     }
 }
