@@ -106,20 +106,18 @@ pub mod mat4 {
 
         pub const fn multiply_vec3(&self, rhs: &Vec3) -> Vec3 {
             let mut result_values = [0.0; 3];
+            let rhs_values = rhs.get_array();
             let mut i = 0;
+
             while i < 3 {
                 let mut j = 0;
-                let mut sum = 0.0;
-                let rhs_values = rhs.get_array();
 
-                // TODO: need to multiply self.matrix[j][i] by rhs.x or rhs.y or rhs.z;
-                // Consider transforming the Vec3 class into an array and get x, y and z,
-                // by using methods like x(), y() and z() and a get(i: i32);
                 while j < 3 {
-                    sum = self.matrix[j][i] * rhs_values[j] + self.matrix[i][3];
+                    result_values[i] += rhs_values[j] * self.matrix[j][i];
                     j += 1;
                 }
-                result_values[i] = sum;
+
+                result_values[i] += self.matrix[i][3];
 
                 i += 1;
             }
@@ -257,6 +255,14 @@ pub mod mat4 {
             );
         }
 
+        #[test]
+        fn multiply_vec3() {
+            let vec_1 = Vec3::new(10.0, 10.0, 10.0);
+            let identity_matrix = Mat4::identity();
+
+            let vec_identity_1 = identity_matrix.multiply_vec3(&vec_1);
+            assert_eq!(*vec_identity_1.get_array(), [10.0, 10.0, 10.0]);
+        }
         /*
         #[test]
         fn matrix_rotations() {
