@@ -145,6 +145,49 @@ pub mod mat4 {
             let result = Vec3::new(result_values[0], result_values[1], result_values[2]);
             result
         }
+
+        pub fn rotated_x(rotation: f32) -> Mat4 {
+            let mut rotated_matrix = Mat4::identity();
+
+            let sin = rotation.sin();
+            let cos = rotation.cos();
+
+            rotated_matrix.matrix[1][0] = -cos;
+            rotated_matrix.matrix[1][1] = sin;
+
+            rotated_matrix.matrix[2][0] = sin;
+            rotated_matrix.matrix[2][1] = cos;
+
+            rotated_matrix
+        }
+        pub fn rotated_y(rotation: f32) -> Mat4 {
+            let mut rotated_matrix = Mat4::identity();
+
+            let sin = rotation.sin();
+            let cos = rotation.cos();
+
+            rotated_matrix.matrix[0][0] = cos;
+            rotated_matrix.matrix[1][0] = sin;
+
+            rotated_matrix.matrix[0][2] = sin;
+            rotated_matrix.matrix[2][2] = -cos;
+
+            rotated_matrix
+        }
+        pub fn rotated_z(rotation: f32) -> Mat4 {
+            let mut rotated_matrix = Mat4::identity();
+
+            let sin = rotation.sin();
+            let cos = rotation.cos();
+
+            rotated_matrix.matrix[0][0] = cos;
+            rotated_matrix.matrix[1][0] = sin;
+
+            rotated_matrix.matrix[0][1] = -sin;
+            rotated_matrix.matrix[1][1] = cos;
+
+            rotated_matrix
+        }
     }
 
     #[cfg(test)]
