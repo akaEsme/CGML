@@ -78,14 +78,14 @@ pub mod vec3 {
             }
         }
 
-        pub const fn x(&self) -> &f32 {
-            &self.array[0]
+        pub const fn x(&self) -> f32 {
+            self.array[0]
         }
-        pub const fn y(&self) -> &f32 {
-            &self.array[1]
+        pub const fn y(&self) -> f32 {
+            self.array[1]
         }
-        pub const fn z(&self) -> &f32 {
-            &self.array[2]
+        pub const fn z(&self) -> f32 {
+            self.array[2]
         }
         pub const fn mut_x(&mut self) -> &mut f32 {
             &mut self.array[0]
@@ -260,9 +260,9 @@ pub mod tests {
 
         for i in 0..3 {
             match i {
-                0 => assert_eq!(*vec_1.x(), vec_1.get_array()[i]),
-                1 => assert_eq!(*vec_1.y(), vec_1.get_array()[i]),
-                2 => assert_eq!(*vec_1.z(), vec_1.get_array()[i]),
+                0 => assert_eq!(vec_1.x(), vec_1.get_array()[i]),
+                1 => assert_eq!(vec_1.y(), vec_1.get_array()[i]),
+                2 => assert_eq!(vec_1.z(), vec_1.get_array()[i]),
                 _ => unreachable!(),
             }
         }
@@ -276,18 +276,18 @@ pub mod tests {
             array[i] = f32::from(i as i16);
         }
 
-        assert_eq!(*vec_1.x(), 0.0);
-        assert_eq!(*vec_1.y(), 1.0);
-        assert_eq!(*vec_1.z(), 2.0);
+        assert_eq!(vec_1.x(), 0.0);
+        assert_eq!(vec_1.y(), 1.0);
+        assert_eq!(vec_1.z(), 2.0);
 
-        assert_ne!(*vec_1.x(), 10.0);
-        assert_ne!(*vec_1.y(), 5.0);
-        assert_ne!(*vec_1.z(), 10.0);
+        assert_ne!(vec_1.x(), 10.0);
+        assert_ne!(vec_1.y(), 5.0);
+        assert_ne!(vec_1.z(), 10.0);
 
         /*
-        assert_eq!(array[0], 0.0);
-        assert_eq!(array[1], 1.0);
-        assert_eq!(array[2], 2.0);
+        assert_eq!(array[0].clone(), 0.0);
+        assert_eq!(array[1].clone(), 1.0);
+        assert_eq!(array[2].clone(), 2.0);
         */
     }
     /*

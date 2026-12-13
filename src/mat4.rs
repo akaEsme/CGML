@@ -104,37 +104,29 @@ pub mod mat4 {
             result
         }
 
-        /*
-           pub const fn multiply_vec3(&self, rhs: &Vec3) -> Vec3 {
-               let mut result = Vec3::zero();
+        pub const fn multiply_vec3(&self, rhs: &Vec3) -> Vec3 {
+            let mut result_values = [0.0; 3];
+            let mut i = 0;
+            while i < 3 {
+                let mut j = 0;
+                let mut sum = 0.0;
+                let rhs_values = rhs.get_array();
 
-               let mut i = 0;
-               while i < 3 {
-                   let mut j = 0;
-                   let mut sum = 0.0;
+                // TODO: need to multiply self.matrix[j][i] by rhs.x or rhs.y or rhs.z;
+                // Consider transforming the Vec3 class into an array and get x, y and z,
+                // by using methods like x(), y() and z() and a get(i: i32);
+                while j < 3 {
+                    sum = self.matrix[j][i] * rhs_values[j] + self.matrix[i][3];
+                    j += 1;
+                }
+                result_values[i] = sum;
 
-                   // TODO: need to multiply self.matrix[j][i] by rhs.x or rhs.y or rhs.z;
-                   // Consider transforming the Vec3 class into an array and get x, y and z,
-                   // by using methods like x(), y() and z() and a get(i: i32);
-                   while j < 3 {
-                       sum = self.matrix[j][i];
-                       j += 1;
-                   }
+                i += 1;
+            }
 
-                   let translation = self.matrix[i][3];
-                   match i {
-                       0 => result.x = sum + translation,
-                       1 => result.y = sum + translation,
-                       2 => result.z = sum + translation,
-                       _ => result.x += 0.0,
-                   }
-                   i += 1;
-               }
-
-               result
-           }
-
-        */
+            let result = Vec3::new(result_values[0], result_values[1], result_values[2]);
+            result
+        }
     }
 
     #[cfg(test)]
