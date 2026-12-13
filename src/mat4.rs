@@ -341,9 +341,9 @@ pub mod mat4 {
         }
 
         #[test]
-        fn rotate_matrix() {
+        fn rotate_matrix_x() {
             let identity_matrix = Mat4::identity();
-            let rotated_x_90: Mat4 = Mat4::rotated_x(f32::consts::FRAC_PI_2);
+            let rotated_x_90 = Mat4::rotated_x(f32::consts::FRAC_PI_2);
 
             let rotated_identity_matrix = Mat4::multiply(&identity_matrix, &rotated_x_90);
 
@@ -355,6 +355,35 @@ pub mod mat4 {
             assert_eq!(rotated_identity_matrix.matrix[1][2], -1.0);
             assert_eq!(rotated_identity_matrix.matrix[2][1], 1.0);
             assert!((rotated_identity_matrix.matrix[2][2].abs() - 1.0) <= 1e-6);
+        }
+        #[test]
+        fn rotate_matrix_z_then_y() {
+            let mat_1 = Mat4::identity();
+            let rot_z = Mat4::rotated_z(f32::consts::FRAC_PI_2);
+            let rot_y = Mat4::rotated_y(f32::consts::FRAC_PI_2);
+
+            let rotated_matrix = mat_1.multiply(&rot_z).multiply(&rot_y);
+
+            assert!((rotated_matrix.matrix[0][1] - (-1.0)).abs() <= 1e-6);
+            assert!((rotated_matrix.matrix[1][2] - 1.0).abs() <= 1e-6);
+            assert!((rotated_matrix.matrix[2][0] - (-1.0)).abs() <= 1e-6);
+        }
+        #[test]
+        fn rotate_matrix_negative_z() {
+            let mat_1 = Mat4 {
+                matrix: [
+                    [0.0, 0.0, 1.0, 0.0],
+                    [1.0, 0.0, 0.0, 0.0],
+                    [0.0, 1.0, 0.0, 0.0],
+                    [0.0, 0.0, 0.0, 0.0],
+                ],
+            };
+            let rotated_z = Mat4::rotated_z(-(f32::consts::FRAC_PI_2));
+            let rotated_matrix = rotated_z.multiply(&mat_1);
+
+            assert!(rotated_matrix.matrix[0][2].abs() - 1.0 <= 1e-6);
+            assert!(rotated_matrix.matrix[1][1].abs() - 1.0 <= 1e-6);
+            assert_eq!(rotated_matrix.matrix[1][2], -1.0);
         }
     }
 }
