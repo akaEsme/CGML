@@ -39,9 +39,9 @@ pub mod mat4 {
         pub fn translate(&self, rhs: &Vec3) -> Mat4 {
             let mut result = self.clone();
 
-            result.matrix[0][3] += rhs.x;
-            result.matrix[1][3] += rhs.y;
-            result.matrix[2][3] += rhs.z;
+            result.matrix[0][3] += rhs.x();
+            result.matrix[1][3] += rhs.y();
+            result.matrix[2][3] += rhs.z();
 
             result
         }
@@ -53,9 +53,9 @@ pub mod mat4 {
         pub fn scale(&self, rhs: &Vec3) -> Mat4 {
             let mut result = self.clone();
 
-            result.matrix[0][0] *= rhs.x;
-            result.matrix[1][1] *= rhs.y;
-            result.matrix[2][2] *= rhs.z;
+            result.matrix[0][0] *= rhs.x();
+            result.matrix[1][1] *= rhs.y();
+            result.matrix[2][2] *= rhs.z();
 
             result
         }
@@ -104,32 +104,45 @@ pub mod mat4 {
             result
         }
 
+        ///
+        /// The 'multiply_vec3()' function multiplies a Vec3 by a Mat4
+        /// the Vec3 is treated as a vector with 4 components
+        /// (x, y, z, 1.0) so that translations of the last column
+        /// of the 4x4 matrix are applied.
+        ///
+        /// In practice, it will apply every scaling, rotation and translation
+        /// that the matrix contains to the Vec3 and returns a new Vec3.
+        ///
+        /// It does NOT change the input matrix and the input vector.
+        /// It does NOT multiply the Mat4 by the Vec3 because a 4x4 matrix
+        /// multiplied by a 1x4 matrix (our vector) is not possible,
+        /// it multiplies the 1x4 matrix (our vector) by the 4x4 matrix.
+        ///
+        /// It's a helper function because in linear algebra it wouldn't be possible
+        /// to multiply a 4x4 matrix with a 1x3 matrix (our vector) but this function
+        /// is both easier to use as you won't need to convert a 1x3 matrix (your vector)
+        /// into a 1x4 matrix (a Vec4) and it's a more optimized version as the
+        /// translation is just a sum rather than a series of multiplications.
+        ///
         pub const fn multiply_vec3(&self, rhs: &Vec3) -> Vec3 {
-            let mut result = Vec3::zero();
-
+            let mut result_values = [0.0; 3];
+            let rhs_values = rhs.get_array();
             let mut i = 0;
+
             while i < 3 {
                 let mut j = 0;
-                let mut sum = 0.0;
 
-                // TODO: need to multiply self.matrix[j][i] by rhs.x or rhs.y or rhs.z;
-                // Consider transforming the Vec3 class into an array and get x, y and z,
-                // by using methods like x(), y() and z() and a get(i: i32);
                 while j < 3 {
-                    sum = self.matrix[j][i];
+                    result_values[i] += rhs_values[j] * self.matrix[j][i];
                     j += 1;
                 }
 
-                let translation = self.matrix[i][3];
-                match i {
-                    0 => result.x = sum + translation,
-                    1 => result.y = sum + translation,
-                    2 => result.z = sum + translation,
-                    _ => result.x += 0.0,
-                }
+                result_values[i] += self.matrix[i][3];
+
                 i += 1;
             }
 
+            let result = Vec3::new(result_values[0], result_values[1], result_values[2]);
             result
         }
     }
@@ -262,16 +275,13 @@ pub mod mat4 {
             );
         }
 
-        /*
         #[test]
-        fn matrix_rotations() {
-            let mut matrix = Mat4::identity();
-            let angle = f32::consts::PI;
+        fn multiply_vec3() {
+            let vec_1 = Vec3::new(10.0, 10.0, 10.0);
+            let identity_matrix = Mat4::identity();
 
-            matrix = Mat4::translate(&matrix, &Vec3::new(1.0, 1.0, 1.0));
-            matrix = Mat4::rotate_z(&matrix, angle);
-
-            assert_eq!(matrix, Mat4 { matrix: [] })
-        } */
+            let vec_identity_1 = identity_matrix.multiply_vec3(&vec_1);
+            assert_eq!(vec_identity_1, [10.0, 10.0, 10.0].into());
+        }
     }
 }
