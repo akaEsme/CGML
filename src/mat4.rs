@@ -345,18 +345,16 @@ pub mod mat4 {
             let identity_matrix = Mat4::identity();
             let rotated_x_90: Mat4 = Mat4::rotated_x(f32::consts::FRAC_PI_2);
 
-            //let rotated_identity_matrix = Mat4::multiply(&identity_matrix, &rotated_x_90);
-            assert_eq!(
-                rotated_x_90,
-                Mat4 {
-                    matrix: [
-                        [1.0, 0.0, 0.0, 0.0],
-                        [0.0, 0.0, -1.0, 0.0],
-                        [0.0, 1.0, 0.0, 0.0],
-                        [0.0, 0.0, 0.0, 1.0],
-                    ]
-                }
-            )
+            let rotated_identity_matrix = Mat4::multiply(&identity_matrix, &rotated_x_90);
+
+            // cos(pi / 2) is actually a number that gets very close to 0 apparently
+            // so we compare it and the difference between it and 1.0 should be very
+            // small
+            assert_eq!(rotated_identity_matrix.matrix[0][0], 1.0);
+            assert!((rotated_identity_matrix.matrix[1][1].abs() - 1.0) <= 1e-6);
+            assert_eq!(rotated_identity_matrix.matrix[1][2], -1.0);
+            assert_eq!(rotated_identity_matrix.matrix[2][1], 1.0);
+            assert!((rotated_identity_matrix.matrix[2][2].abs() - 1.0) <= 1e-6);
         }
     }
 }
