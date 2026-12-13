@@ -39,9 +39,9 @@ pub mod mat4 {
         pub fn translate(&self, rhs: &Vec3) -> Mat4 {
             let mut result = self.clone();
 
-            result.matrix[0][3] += rhs.x;
-            result.matrix[1][3] += rhs.y;
-            result.matrix[2][3] += rhs.z;
+            result.matrix[0][3] += rhs.x();
+            result.matrix[1][3] += rhs.y();
+            result.matrix[2][3] += rhs.z();
 
             result
         }
@@ -53,9 +53,9 @@ pub mod mat4 {
         pub fn scale(&self, rhs: &Vec3) -> Mat4 {
             let mut result = self.clone();
 
-            result.matrix[0][0] *= rhs.x;
-            result.matrix[1][1] *= rhs.y;
-            result.matrix[2][2] *= rhs.z;
+            result.matrix[0][0] *= rhs.x();
+            result.matrix[1][1] *= rhs.y();
+            result.matrix[2][2] *= rhs.z();
 
             result
         }
@@ -104,34 +104,37 @@ pub mod mat4 {
             result
         }
 
-        pub const fn multiply_vec3(&self, rhs: &Vec3) -> Vec3 {
-            let mut result = Vec3::zero();
+        /*
+           pub const fn multiply_vec3(&self, rhs: &Vec3) -> Vec3 {
+               let mut result = Vec3::zero();
 
-            let mut i = 0;
-            while i < 3 {
-                let mut j = 0;
-                let mut sum = 0.0;
+               let mut i = 0;
+               while i < 3 {
+                   let mut j = 0;
+                   let mut sum = 0.0;
 
-                // TODO: need to multiply self.matrix[j][i] by rhs.x or rhs.y or rhs.z;
-                // Consider transforming the Vec3 class into an array and get x, y and z,
-                // by using methods like x(), y() and z() and a get(i: i32);
-                while j < 3 {
-                    sum = self.matrix[j][i];
-                    j += 1;
-                }
+                   // TODO: need to multiply self.matrix[j][i] by rhs.x or rhs.y or rhs.z;
+                   // Consider transforming the Vec3 class into an array and get x, y and z,
+                   // by using methods like x(), y() and z() and a get(i: i32);
+                   while j < 3 {
+                       sum = self.matrix[j][i];
+                       j += 1;
+                   }
 
-                let translation = self.matrix[i][3];
-                match i {
-                    0 => result.x = sum + translation,
-                    1 => result.y = sum + translation,
-                    2 => result.z = sum + translation,
-                    _ => result.x += 0.0,
-                }
-                i += 1;
-            }
+                   let translation = self.matrix[i][3];
+                   match i {
+                       0 => result.x = sum + translation,
+                       1 => result.y = sum + translation,
+                       2 => result.z = sum + translation,
+                       _ => result.x += 0.0,
+                   }
+                   i += 1;
+               }
 
-            result
-        }
+               result
+           }
+
+        */
     }
 
     #[cfg(test)]
