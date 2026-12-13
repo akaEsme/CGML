@@ -254,6 +254,42 @@ pub mod tests {
         let cross_product = Vec3::cross_product(&vec_1, &vec_2);
         assert_eq!(cross_product, Vec3::new(0.0, 0.0, 1.0));
     }
+    #[test]
+    fn get_array() {
+        let vec_1 = Vec3::new(10.0, 1.0, 2.0);
+
+        for i in 0..3 {
+            match i {
+                0 => assert_eq!(*vec_1.x(), vec_1.get_array()[i]),
+                1 => assert_eq!(*vec_1.y(), vec_1.get_array()[i]),
+                2 => assert_eq!(*vec_1.z(), vec_1.get_array()[i]),
+                _ => unreachable!(),
+            }
+        }
+    }
+    #[test]
+    fn get_mut_array() {
+        let mut vec_1 = Vec3::new(10.0, 5.0, 10.0);
+        let array = vec_1.get_mut_array();
+
+        for i in 0..3 {
+            array[i] = f32::from(i as i16);
+        }
+
+        assert_eq!(*vec_1.x(), 0.0);
+        assert_eq!(*vec_1.y(), 1.0);
+        assert_eq!(*vec_1.z(), 2.0);
+
+        assert_ne!(*vec_1.x(), 10.0);
+        assert_ne!(*vec_1.y(), 5.0);
+        assert_ne!(*vec_1.z(), 10.0);
+
+        /*
+        assert_eq!(array[0], 0.0);
+        assert_eq!(array[1], 1.0);
+        assert_eq!(array[2], 2.0);
+        */
+    }
     /*
     #[test]
     fn one_hundred_million_translations() {
